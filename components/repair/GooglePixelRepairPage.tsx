@@ -1,6 +1,7 @@
 import { unstable_noStore as noStore } from 'next/cache'
 
 import RecentShopProducts from '@/components/shop/RecentShopProducts'
+import RepairCatalogUnavailablePage from '@/components/repair/RepairCatalogUnavailablePage'
 import RepairPricingPage from '@/components/repair/RepairPricingPage'
 import CrawlableModelIndex from '@/components/repair/CrawlableModelIndex'
 import RepairBreadcrumbJsonLd from '@/components/seo/RepairBreadcrumbJsonLd'
@@ -18,11 +19,13 @@ export default async function GooglePixelRepairPage({
 
   const brand = await getPublicRepairBrand('google')
 
-  if (!brand) {
-    return null
-  }
+  if (!brand) return <RepairCatalogUnavailablePage brandName="Google Pixel" locale={locale} />
 
   const data = adaptPublicRepairBrand(brand, { locale })
+
+  if (data.families.length === 0) {
+    return <RepairCatalogUnavailablePage brandName={brand.name} locale={locale} />
+  }
 
   return (
     <>

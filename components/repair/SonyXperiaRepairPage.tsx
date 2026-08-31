@@ -1,7 +1,6 @@
 import { unstable_noStore as noStore } from 'next/cache'
-import { notFound } from 'next/navigation'
-
 import RepairPricingPage from '@/components/repair/RepairPricingPage'
+import RepairCatalogUnavailablePage from '@/components/repair/RepairCatalogUnavailablePage'
 import RecentShopProducts from '@/components/shop/RecentShopProducts'
 import CrawlableModelIndex from '@/components/repair/CrawlableModelIndex'
 import RepairBreadcrumbJsonLd from '@/components/seo/RepairBreadcrumbJsonLd'
@@ -20,15 +19,11 @@ export default async function SonyXperiaRepairPage({
 
   const brand = await getPublicRepairBrand('sony')
 
-  if (!brand) {
-    notFound()
-  }
+  if (!brand) return <RepairCatalogUnavailablePage brandName="Sony Xperia" locale={locale} />
 
   const data = adaptPublicRepairBrand(brand, { locale })
 
-  if (data.families.length === 0) {
-    notFound()
-  }
+  if (data.families.length === 0) return <RepairCatalogUnavailablePage brandName={brand.name} locale={locale} />
 
   return (
     <RepairPricingPage

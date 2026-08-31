@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import RepairCatalogUnavailablePage from '@/components/repair/RepairCatalogUnavailablePage'
 import { SITE_URL } from '@/lib/seo'
 
 export const metadata: Metadata = {
@@ -18,10 +18,5 @@ export const metadata: Metadata = {
 }
 
 export default function ReparationXiaomiPage() {
-  return (
-    <main>
-      <h1>Réparation Xiaomi</h1>
-      <p>Page en cours de construction. <Link href="/">Retour à l&apos;accueil</Link></p>
-    </main>
-  )
+  return <RepairCatalogUnavailablePage brandName="Xiaomi" />
 }
