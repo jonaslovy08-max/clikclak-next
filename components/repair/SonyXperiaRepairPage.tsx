@@ -17,7 +17,7 @@ export default async function SonyXperiaRepairPage({
 }: Props) {
   noStore()
 
-  const brand = await getPublicRepairBrand('sony')
+  const brand = await getPublicRepairBrand('sony-xperia')
 
   if (!brand) return <RepairCatalogUnavailablePage brandName="Sony Xperia" locale={locale} />
 
