@@ -121,6 +121,37 @@ Menu : Réparation > Ordinateur → /reparation-ordinateur-express
 
 ---
 
+## Admin — Boutique (séparée des réparations)
+
+Sidebar admin groupée : RÉPARATIONS · BOUTIQUE · COMMUNICATION (`components/admin/AdminSidebar.tsx`).
+
+| Écran | Route |
+|---|---|
+| Vue d'ensemble | `/admin/boutique` |
+| Produits (liste, recherche, filtres) | `/admin/boutique/produits` · `/nouveau` · `/[productId]` |
+| Catégories | `/admin/boutique/categories` (modales `?mode=create|edit&id=`) |
+| Stock | `/admin/boutique/stock` |
+| Promotions | `/admin/boutique/promotions` (prix promo défini dans la fiche produit) |
+| Commandes | `/admin/boutique/commandes` (emplacement réservé — pas encore de table) |
+
+- Tables : `shop_categories`, `shop_products`, `shop_product_images` (migration 016) ;
+  bucket Storage `shop-products` (migration 017). Aucune table réparation modifiée.
+- Prix en centimes CHF (`price_cents`, `sale_price_cents < price_cents`).
+- Rôles : `admin` écrit, `editor` lecture seule, `instagram_reviewer` exclu.
+  Server Actions → client de session (RLS) ; **jamais** `lib/supabase/admin.ts` dans ce module.
+- RLS : anon lit uniquement les lignes `status = 'active'` ; écriture = `has_admin_role('admin')`.
+  Journal automatique dans `admin_activity_logs` (trigger).
+- Colonnes produits lisibles par anon = `SHOP_PRODUCT_PUBLIC_COLUMNS` (`lib/shop/admin/shared.ts`),
+  synchronisées avec le GRANT de la migration 016. SKU, stock, statut, noindex et dates internes
+  ne sont pas accordés : `select('*')` et les filtres sur ces colonnes échouent pour anon.
+- Images : compressées dans le navigateur (WebP, 1600 px) puis envoyées avec la session admin
+  sous `products/<product_id>/<uuid>.webp`, enregistrées via Server Action.
+- La boutique publique n'est **pas** branchée sur ces tables : elle reste pilotée par
+  `SHOP_ENABLED` et `data/shopProducts.ts` jusqu'à décision d'activation.
+- Tests : `npm run test:shop-admin` (hors ligne) · `npm run test:shop-rls [-- --with-fixtures]`.
+
+---
+
 ## Fichiers critiques — ne pas modifier sans analyse complète
 
 | Fichier | Rôle |

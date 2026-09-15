@@ -55,6 +55,12 @@ export function getVisibleAdminNavHrefs(role: string | null | undefined): string
     '/admin/modeles',
     '/admin/types-reparation',
     '/admin/reparations',
+    '/admin/boutique',
+    '/admin/boutique/produits',
+    '/admin/boutique/categories',
+    '/admin/boutique/commandes',
+    '/admin/boutique/stock',
+    '/admin/boutique/promotions',
     '/admin/integrations/instagram',
   ]
   if (role === 'instagram_reviewer') return INSTAGRAM_NAV

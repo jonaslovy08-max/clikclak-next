@@ -7,7 +7,7 @@
 */
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
-import { useCallback, useTransition } from 'react'
+import { useCallback, useEffect, useRef, useTransition } from 'react'
 
 interface SelectOption {
   value: string
@@ -17,17 +17,27 @@ interface SelectOption {
 interface FilterBarProps {
   searchPlaceholder?: string
   selects?: Array<{
-    name:     string
-    label:    string
-    options:  SelectOption[]
+    name:      string
+    label:     string
+    options:   SelectOption[]
+    /** Libellé de l'option vide (défaut : "<label> — tous") */
+    allLabel?: string
   }>
 }
+
+/* Délai avant navigation pendant la frappe (évite une requête par touche) */
+const SEARCH_DEBOUNCE_MS = 250
 
 export function FilterBar({ searchPlaceholder = 'Rechercher…', selects = [] }: FilterBarProps) {
   const router      = useRouter()
   const pathname    = usePathname()
   const params      = useSearchParams()
   const [, start]   = useTransition()
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => () => {
+    if (searchTimer.current) clearTimeout(searchTimer.current)
+  }, [])
 
   const update = useCallback((name: string, value: string) => {
     start(() => {
@@ -58,7 +68,11 @@ export function FilterBar({ searchPlaceholder = 'Rechercher…', selects = [] }:
         type="search"
         placeholder={searchPlaceholder}
         defaultValue={params.get('search') ?? ''}
-        onChange={e => update('search', e.target.value)}
+        onChange={e => {
+          const value = e.target.value
+          if (searchTimer.current) clearTimeout(searchTimer.current)
+          searchTimer.current = setTimeout(() => update('search', value), SEARCH_DEBOUNCE_MS)
+        }}
         className={`${inputClass} min-w-[200px]`}
         aria-label={searchPlaceholder}
       />
@@ -72,7 +86,7 @@ export function FilterBar({ searchPlaceholder = 'Rechercher…', selects = [] }:
           className={`${inputClass} pr-7 cursor-pointer`}
           aria-label={sel.label}
         >
-          <option value="">{sel.label} — tous</option>
+          <option value="">{sel.allLabel ?? `${sel.label} — tous`}</option>
           {sel.options.map(opt => (
             <option key={opt.value} value={opt.value}>{opt.label}</option>
           ))}

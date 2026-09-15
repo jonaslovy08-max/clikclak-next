@@ -23,6 +23,8 @@
     "test:instagram-data-deletion": "tsx scripts/test-instagram-data-deletion.ts",
     "test:middleware-pathname": "tsx scripts/test-middleware-pathname.ts",
     "test:instagram-inbox": "tsx scripts/test-instagram-inbox.ts",
+    "test:shop-admin": "tsx scripts/test-shop-admin.ts",
+    "test:shop-rls": "tsx scripts/test-shop-rls.ts",
     "supabase:check": "tsx scripts/check-supabase-connection.ts",
     "supabase:migrate:dry-run": "tsx scripts/migrate-repairs-to-supabase.ts --dry-run",
     "supabase:import:prepare": "tsx scripts/prepare-repair-import.ts",
