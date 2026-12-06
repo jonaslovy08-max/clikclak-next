@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { isValidEmail } from '@/lib/contact/isValidEmail'
 import type Stripe from 'stripe'
 import { getStripe } from '@/lib/stripe'
 import { getProductById } from '@/lib/products'
@@ -182,6 +183,7 @@ async function handlePaidOrder(session: Stripe.Checkout.Session): Promise<void> 
       body: JSON.stringify({
         from:    `ClikClak Shop <${fromEmail}>`,
         to:      [toEmail],
+        ...(clientEmail && isValidEmail(clientEmail) ? { reply_to: clientEmail } : {}),
         subject: `[${ref}] Nouvelle commande shop — ClikClak`,
         html:    buildAdminEmail(session, lineItems),
       }),

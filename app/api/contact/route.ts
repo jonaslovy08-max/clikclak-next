@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getVisitorIdentity }     from '@/lib/chatbot/requestIdentity'
 import { checkContactRateLimit }  from '@/lib/contact/rateLimiter'
+import { isValidEmail }          from '@/lib/contact/isValidEmail'
 
 /*
   Route API contact — /api/contact (POST)
@@ -470,7 +471,7 @@ export async function POST(req: NextRequest) {
   if (!name || !email || !data.consent) {
     return resp({ error: 'Champs requis manquants.' }, 422)
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+  if (typeof parsed.email !== 'string' || parsed.email.trim().length > FIELD_MAX.email || !isValidEmail(email)) {
     return resp({ error: 'Email invalide.' }, 422)
   }
 
@@ -539,7 +540,7 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify({
         from:    `ClikClak Contact <${fromEmail}>`,
         to:      [toEmail],
-        replyTo: email,
+        reply_to: email,
         subject: ref
           ? `[${ref}] Demande estimation rachat — ClikClak`
           : data.serviceLabel
